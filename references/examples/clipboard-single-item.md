@@ -1,0 +1,1 @@
+The item 1 pointed to by the user uses exactly the hierarchical targetPath: "page:overview > section:overview-agents > component:AgentHealthPanel > final-target:'icon:4active-agents'"; the actual technical element clicked is "p-icon"; the visible text associated with the target is "4Active Agents".
