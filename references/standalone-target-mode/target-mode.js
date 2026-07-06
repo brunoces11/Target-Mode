@@ -401,12 +401,13 @@
   }
 
   function formatClipboard(items) {
-    if (items.length === 1) return formatSingle(items[0], 1);
-    return [
+    var body = items.length === 1 ? formatSingle(items[0], 1) : [
       "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
     ].concat(items.map(function (item, index) {
       return formatSingle(item, index + 1);
     })).join("\n\n");
+
+    return '"""' + body + '""".';
   }
 
   function copyTargets(items) {

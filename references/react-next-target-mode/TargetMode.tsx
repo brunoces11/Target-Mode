@@ -407,14 +407,15 @@ function createOverlayBox(element: Element): OverlayBox | null {
 }
 
 function formatClipboard(items: TargetItem[]): string {
-  if (items.length === 1) {
-    return formatSingleItem(items[0], 1);
-  }
-
-  return [
+  const body =
+    items.length === 1
+      ? formatSingleItem(items[0], 1)
+      : [
     "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
     ...items.map((item, index) => formatSingleItem(item, index + 1)),
   ].join("\n\n");
+
+  return `"""${body}""".`;
 }
 
 function formatSingleItem(item: TargetItem, index: number): string {
