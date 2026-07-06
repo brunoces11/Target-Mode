@@ -31,7 +31,7 @@ Ela foi pensada para ser leve e fácil de instalar. Toda a lógica da Target Mod
 
 **Exemplo prático**
 
-Use nesta URL publicada: [hud.prompt-master.org](https://hud.prompt-master.org)
+Use nesta URL publicada: [target-mode.prompt-master.org](https://target-mode.prompt-master.org)
 
 **Como testar**
 
