@@ -1,10 +1,10 @@
 # OpenAI Adapter
 
-Use `references/target-mode-spec.md` como instruction set principal e reduza a skill para um prompt operacional curto.
+Use `references/target-mode-spec.md` as the main instruction set and reduce the skill to a short operational prompt.
 
-## Foco
+## Focus
 
-- Identificar o alvo pelo `targetPath`
-- Descobrir como o alvo e realmente renderizado
-- Aplicar a mudanca no mecanismo visual correto
-- Validar o resultado no elemento final percebido
+- Identify the target through `targetPath`
+- Discover how the target is actually rendered
+- Apply the change in the correct visual mechanism
+- Validate the result on the perceived final element

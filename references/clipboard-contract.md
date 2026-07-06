@@ -2,28 +2,28 @@
 
 ## Single item
 
-`O Item 1 apontado pelo usuario usa exatamente o targetPath hierarquico: "..."; o elemento tecnico real clicado e "..."; o texto visivel associado ao alvo e "...".`
+`The Item 1 pointed to by the user uses exactly the hierarchical targetPath: "..."; the actual technical element clicked is "..."; the visible text associated with the target is "...".`
 
-Quando existir uma descricao semantica util diferente do texto visivel, adicionar:
+When there is a useful semantic description different from the visible text, add:
 
-`a descricao semantica do alvo e "..."`
+`the semantic description of the target is "..."`
 
 ## Multiple items
 
-Comece com:
+Start with:
 
-`O usuario apontou multiplos objetos. Cada item tem seu proprio targetPath hierarquico; o ultimo segmento do targetPath e sempre o alvo final exato a ser modificado.`
+`The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.`
 
-Depois repita um item por paragrafo:
+Then repeat one item per paragraph:
 
-`O Item N apontado pelo usuario usa exatamente o targetPath hierarquico: "..."; o elemento tecnico real clicado e "..."; o texto visivel associado ao alvo e "...".`
+`The Item N pointed to by the user uses exactly the hierarchical targetPath: "..."; the actual technical element clicked is "..."; the visible text associated with the target is "...".`
 
-Se houver descricao semantica, ela entra no mesmo paragrafo do item, depois do texto visivel.
+If there is a semantic description, include it in the same paragraph as the item, after the visible text.
 
 ## Rules
 
-- Omitir campos ausentes.
-- Nao inventar texto associado.
-- Nao inventar descricao semantica; usar apenas `data-inspect-description`, label acessivel, tooltip, titulo ou metadado equivalente existente.
-- Nao repetir o alvo fora do `targetPath` se o contrato ativo nao pedir isso.
-- Manter o ultimo segmento do path como o `alvo-final`.
+- Omit missing fields.
+- Do not invent associated text.
+- Do not invent a semantic description; use only `data-inspect-description`, accessible label, tooltip, title, or an equivalent existing metadata field.
+- Do not repeat the target outside `targetPath` if the active contract does not ask for it.
+- Keep the last segment of the path as `final-target`.

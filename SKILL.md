@@ -111,7 +111,7 @@ Target Mode must work without changing feature components, but it should consume
 Recognize these optional attributes:
 
 - `data-target-mode-scope`: stops generic hierarchy traversal at a stable app boundary.
-- `data-target-mode-page`, `data-target-mode-section`, `data-target-mode-component`: produce structured `page > section > component > alvo-final` paths.
+- `data-target-mode-page`, `data-target-mode-section`, `data-target-mode-component`: produce structured `page > section > component > final-target` paths.
 - `data-target-mode-id` or `data-inspect-element`: stable element id for the final target.
 - `data-inspect-label`: human-readable label for overlay text and semantic naming.
 - `data-inspect-path`: complete manual override for `targetPath`.

@@ -1,9 +1,9 @@
 # Antigravity Adapter
 
-Reutilize a mesma semantica de alvo, hover, click interceptado e contrato de clipboard.
+Reuse the same target semantics, hover behavior, click interception, and clipboard contract.
 
-## Foco
+## Focus
 
-- Levar a capacidade, nao o acoplamento ao app atual
-- Manter `targetPath`, `alvo-final` e texto associado como contrato minimo
-- Documentar diferencas de ativacao ou tooling fora do Codex
+- Bring the capability, not the coupling to the current app
+- Keep `targetPath`, `final-target`, and associated text as the minimum contract
+- Document activation or tooling differences outside Codex

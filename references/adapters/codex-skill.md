@@ -1,9 +1,9 @@
 # Codex Skill Adapter
 
-Use esta pasta `target-mode/` como implementacao principal para Codex.
+Use this `target-mode/` folder as the primary implementation for Codex.
 
-## Papel deste adapter
+## Role of this adapter
 
-- Disparar a skill quando a tarefa for implementar, revisar ou evoluir um inspect mode global.
-- Apontar para a spec canonica e para o contrato de clipboard.
-- Manter a maior parte da logica procedural dentro da skill, nao neste arquivo.
+- Trigger the skill when the task is to implement, review, or evolve a global inspect mode.
+- Point to the canonical spec and the clipboard contract.
+- Keep most of the procedural logic inside the skill, not in this file.

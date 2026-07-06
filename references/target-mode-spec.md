@@ -1,120 +1,120 @@
 # Target Mode v1
 
-## Objetivo
+## Objective
 
-Criar um modo global de inspecao visual embutido no app para que o desenvolvedor possa apontar para qualquer elemento da interface e copiar uma referencia estrutural e semantica util para prompts futuros.
+Create a global visual inspect mode embedded in the app so a developer can point to any interface element and copy a structural and semantic reference useful for future prompts.
 
-## Principios
+## Principles
 
-- Funcionar em qualquer pagina do app.
-- Nao alterar a UX normal quando estiver desligado.
-- Priorizar o alvo visual percebido pelo usuario, nao apenas o no interno do DOM.
-- Gerar saidas semanticamente uteis, claras e estaveis.
-- Permitir apontamento fino para icones, labels, celulas, badges, SVGs e subareas internas.
+- Work on any page in the app.
+- Do not change the normal UX when turned off.
+- Prioritize the visual target perceived by the user, not only the internal DOM node.
+- Produce outputs that are semantically useful, clear, and stable.
+- Allow precise targeting of icons, labels, cells, badges, SVGs, and internal sub-areas.
 
-## Ativacao
+## Activation
 
-- Atalho global: `Ctrl + Shift + H`
-- Estado em memoria e suficiente.
-- Persistencia local e opcional.
+- Global shortcut: `Ctrl + Shift + H`
+- Memory state is enough.
+- Local persistence is optional.
 
-## Comportamento desligado
+## Disabled Behavior
 
-- A app funciona normalmente.
-- Nenhum overlay aparece.
-- Nenhuma interacao e bloqueada.
+- The app works normally.
+- No overlay appears.
+- No interaction is blocked.
 
-## Comportamento ligado
+## Enabled Behavior
 
-- O cursor entra em modo de inspecao.
-- O alvo sob hover recebe highlight em tempo real.
-- O alvo sob hover recebe uma label azul com nome semantico curto, por exemplo `send-message | button`.
-- O overlay respeita o bounding box do alvo real.
-- O overlay nao desloca layout e usa `pointer-events: none`.
+- The cursor enters inspect mode.
+- The hovered target gets a real-time highlight.
+- The hovered target gets a blue label with a short semantic name, for example `send-message | button`.
+- The overlay respects the real target's bounding box.
+- The overlay does not move layout and uses `pointer-events: none`.
 
-## Clique em modo de inspecao
+## Click in Inspect Mode
 
-- O clique nao deve disparar a acao original do elemento.
-- O clique deve servir apenas para inspecionar e copiar a identificacao do alvo.
-- O sistema deve suportar elementos interativos complexos, inclusive SVG dentro de botoes e celulas clicaveis.
-- A selecao deve ocorrer cedo, preferencialmente em `pointerdown`, e o `click` posterior deve ser suprimido para evitar dupla copia.
-- Enquanto ativo, bloquear `pointerdown`, `mousedown`, `mouseup`, `click`, `dblclick`, `auxclick` e `contextmenu` na fase de captura.
+- The click must not trigger the element's original action.
+- The click should exist only to inspect and copy the target identification.
+- The system must support complex interactive elements, including SVGs inside buttons and clickable cells.
+- Selection should happen early, preferably on `pointerdown`, and the later `click` should be suppressed to avoid double copying.
+- While active, block `pointerdown`, `mousedown`, `mouseup`, `click`, `dblclick`, `auxclick`, and `contextmenu` during the capture phase.
 
-## Visualizacao de selecao
+## Selection Visualization
 
-- Toda selecao persistente usa overlay amarelo.
-- Toda selecao persistente tambem mostra uma label amarela junto ao overlay.
-- A label deve ser curta, estavel e baseada no mesmo resolvedor semantico usado pelo clipboard.
-- Formato recomendado da label: `<semantic-element-id> | <tag>`, por exemplo `open-chat-button | button`.
-- A label do hover deve desaparecer quando o alvo atual ja estiver selecionado, para nao empilhar label azul sobre label amarela.
-- Labels e overlays devem usar `pointer-events: none`.
-- Se o alvo DOM for muito pequeno ou tiver area zero, usar o ancestral visual util mais proximo para o bounding box, preservando o alvo semantico original.
+- Every persistent selection uses a yellow overlay.
+- Every persistent selection also shows a yellow label next to the overlay.
+- The label must be short, stable, and based on the same semantic resolver used by the clipboard.
+- Recommended label format: `<semantic-element-id> | <tag>`, for example `open-chat-button | button`.
+- The hover label should disappear when the current target is already selected, so a blue label does not stack on top of a yellow label.
+- Labels and overlays must use `pointer-events: none`.
+- If the DOM target is very small or has zero area, use the nearest useful visual ancestor for the bounding box while preserving the original semantic target.
 
-## Selecao multipla
+## Multi-Selection
 
-- `Ctrl + click` preserva os itens ja selecionados.
-- Cada novo item entra no clipboard de forma incremental.
-- Cada item usa o mesmo contrato textual, apenas mudando o numero do item.
+- `Ctrl + click` preserves already selected items.
+- Each new item enters the clipboard incrementally.
+- Each item uses the same text contract, only changing the item number.
 
-## Contrato de saida
+## Output Contract
 
-Cada item deve gerar uma linha declarativa seguindo este padrao base:
+Each item must generate a declarative line following this base pattern:
 
-`O Item N apontado pelo usuario usa exatamente o targetPath hierarquico: "..."; o elemento tecnico real clicado e "..."; o texto visivel associado ao alvo e "...".`
+`The Item N pointed to by the user uses exactly the hierarchical targetPath: "..."; the actual technical element clicked is "..."; the visible text associated with the target is "...".`
 
-Regras:
+Rules:
 
-- Incluir apenas campos que realmente existirem.
-- O ultimo segmento do `targetPath` representa o `alvo-final`.
-- O texto associado entra apenas quando houver associacao real e util.
+- Include only fields that actually exist.
+- The last segment of `targetPath` represents `final-target`.
+- Associated text is included only when there is a real and useful association.
 
-## Camada semantica
+## Semantic Layer
 
-O sistema deve combinar:
+The system should combine:
 
-- contexto de pagina
-- contexto de secao
-- contexto de componente
-- alvo DOM real clicado
-- metadados estaveis da UI
+- page context
+- section context
+- component context
+- the actual clicked DOM target
+- stable UI metadata
 
-Evitar nomes genericos como `wrapper`, `container`, `box` e `item` quando houver alternativa melhor.
+Avoid generic names like `wrapper`, `container`, `box`, and `item` when a better alternative exists.
 
-## Atributos portateis opcionais
+## Optional Portable Attributes
 
-A instalacao padrao deve funcionar sem editar componentes existentes. Ainda assim, o resolvedor semantico deve reconhecer metadados opcionais quando eles ja existirem ou quando forem adicionados de forma pontual:
+The standard install should work without editing existing components. Even so, the semantic resolver should recognize optional metadata when it already exists or when it is added in a focused way:
 
-- `data-target-mode-scope`: limite estavel para o caminho hierarquico generico.
-- `data-target-mode-page`, `data-target-mode-section`, `data-target-mode-component`: contexto estruturado para gerar `page > section > component > alvo-final`.
-- `data-target-mode-id`: id estavel do alvo final.
-- `data-inspect-element`: id estavel alternativo do alvo final.
-- `data-inspect-label`: nome humano para labels visuais e fallback semantico.
-- `data-inspect-path`: override completo de `targetPath`.
-- `data-inspect-associated-text`: texto visivel associado ao alvo.
-- `data-inspect-description`: descricao semantica opcional.
+- `data-target-mode-scope`: stable boundary for the generic hierarchical path.
+- `data-target-mode-page`, `data-target-mode-section`, `data-target-mode-component`: structured context for generating `page > section > component > final-target`.
+- `data-target-mode-id`: stable id for the final target.
+- `data-inspect-element`: alternative stable id for the final target.
+- `data-inspect-label`: human-readable name for visual labels and semantic fallback.
+- `data-inspect-path`: complete override for `targetPath`.
+- `data-inspect-associated-text`: visible text associated with the target.
+- `data-inspect-description`: optional semantic description.
 
-Tambem usar como fallback, sem exigir alteracoes no app:
+Also use these as fallback, without requiring app changes:
 
 - `data-dev-page`, `data-dev-section`, `data-dev-component`, `data-dev-element`, `data-dev-element-id`
 - `data-testid`, `data-test-id`, `data-cy`
 - `aria-label`, `data-tooltip`, `title`, `alt`, `placeholder`, `name`
-- texto curto e legivel do proprio elemento
+- short, readable text from the element itself
 
-## SVG e elementos em camadas
+## SVGs and Layered Elements
 
-- Nos internos de SVG como `path`, `circle`, `rect`, `g`, `use` e similares nao devem virar alvos semanticos independentes.
-- O sistema deve tratar o SVG como uma unica unidade visual, ou subir para o pai interativo quando fizer mais sentido.
-- Se um SVG ou no interno de SVG estiver dentro de `button`, `a[href]`, input clicavel, item de menu, option ou elemento com role interativa, preferir o ancestral interativo.
-- O modo deve funcionar com modais, popovers, drawers, dropdowns e outros elementos em portal.
-- A deteccao deve sempre respeitar o elemento visual efetivamente no topo da pilha.
+- Internal SVG nodes like `path`, `circle`, `rect`, `g`, `use`, and similar should not become independent semantic targets.
+- The system should treat the SVG as a single visual unit, or move up to the interactive parent when that makes more sense.
+- If an SVG or an internal SVG node is inside a `button`, `a[href]`, clickable input, menu item, option, or an element with an interactive role, prefer the interactive ancestor.
+- The mode must work with modals, popovers, drawers, dropdowns, and other portal-based elements.
+- Detection must always respect the visually topmost rendered element.
 
-## Qualidade esperada
+## Expected Quality
 
-- Toggle global funcionando.
-- Hover preciso.
-- Clique interceptado.
-- Clipboard claro e util.
-- Selecoes amarelas persistentes com labels amarelas persistentes.
-- Hover azul com label azul transiente.
-- Solucao escalavel para novos componentes.
-- Implementacao idiomatica para React, Next.js, Vite, CRA, TypeScript, JavaScript ou browser UI simples.
+- Global toggle works.
+- Hover is precise.
+- Click is intercepted.
+- Clipboard is clear and useful.
+- Persistent yellow selections with persistent yellow labels.
+- Blue hover with a transient blue label.
+- Scalable solution for new components.
+- Idiomatic implementation for React, Next.js, Vite, CRA, TypeScript, JavaScript, or a simple browser UI.

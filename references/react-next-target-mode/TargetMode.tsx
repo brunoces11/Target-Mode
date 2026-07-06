@@ -251,7 +251,7 @@ function getTargetPathSegment(target: Element): string {
   const elementId = getSemanticElementId(target);
   const finalTarget = kind ? `${kind}:${elementId}` : elementId;
 
-  return `alvo-final:'${finalTarget}'`;
+  return `final-target:'${finalTarget}'`;
 }
 
 function getStructuredTargetPath(target: Element): string {
@@ -412,23 +412,23 @@ function formatClipboard(items: TargetItem[]): string {
   }
 
   return [
-    "O usuario apontou multiplos objetos. Cada item tem seu proprio targetPath hierarquico; o ultimo segmento do targetPath e sempre o alvo final exato a ser modificado.",
+    "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
     ...items.map((item, index) => formatSingleItem(item, index + 1)),
   ].join("\n\n");
 }
 
 function formatSingleItem(item: TargetItem, index: number): string {
   const fields = [
-    `O Item ${index} apontado pelo usuario usa exatamente o targetPath hierarquico: "${quoteClipboardValue(item.targetPath)}"`,
-    `o elemento tecnico real clicado e "${quoteClipboardValue(item.technicalElement)}"`,
+    `The Item ${index} pointed to by the user uses exactly the hierarchical targetPath: "${quoteClipboardValue(item.targetPath)}"`,
+    `the actual technical element clicked is "${quoteClipboardValue(item.technicalElement)}"`,
   ];
 
   if (item.visibleText) {
-    fields.push(`o texto visivel associado ao alvo e "${quoteClipboardValue(item.visibleText)}"`);
+    fields.push(`the visible text associated with the target is "${quoteClipboardValue(item.visibleText)}"`);
   }
 
   if (item.semanticDescription) {
-    fields.push(`a descricao semantica do alvo e "${quoteClipboardValue(item.semanticDescription)}"`);
+    fields.push(`the semantic description of the target is "${quoteClipboardValue(item.semanticDescription)}"`);
   }
 
   return `${fields.join("; ")}.`;

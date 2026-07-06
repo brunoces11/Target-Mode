@@ -1,25 +1,25 @@
 # Implementation Plan
 
-## Fase 1 - Canonicalizar
+## Phase 1 - Canonicalize
 
-- Tratar `references/target-mode-spec.md` como a fonte de verdade.
-- Congelar um contrato de clipboard simples e um contrato multiplo.
-- Mapear o que ja existe no app atual e o que ainda falta para a versao distribuivel.
+- Treat `references/target-mode-spec.md` as the source of truth.
+- Freeze a simple clipboard contract and a multi-item contract.
+- Map what already exists in the current app and what is still missing for the distributable version.
 
-## Fase 2 - Skill
+## Phase 2 - Skill
 
-- Refinar `SKILL.md` para ficar enxuta e acionavel.
-- Manter detalhes longos em `references/`.
-- Validar com `quick_validate.py`.
+- Refine `SKILL.md` so it stays concise and actionable.
+- Keep longer details in `references/`.
+- Validate with `quick_validate.py`.
 
-## Fase 3 - Adapters
+## Phase 3 - Adapters
 
-- Traduzir a mesma capacidade para superficies diferentes sem duplicar a logica central.
-- Manter a skill Codex como implementacao principal.
-- Usar `adapters/` apenas para explicar o encaixe por plataforma.
+- Translate the same capability to different surfaces without duplicating the core logic.
+- Keep the Codex skill as the primary implementation.
+- Use `adapters/` only to explain how it fits each platform.
 
-## Fase 4 - Publicacao
+## Phase 4 - Publishing
 
-- Extrair `target-mode/` para um repo proprio.
-- Adicionar branding, licenca e exemplos de adocao.
-- Se fizer sentido, empacotar tambem como plugin Codex.
+- Extract `target-mode/` into its own repository.
+- Add branding, licensing, and adoption examples.
+- If it makes sense, package it as a Codex plugin too.

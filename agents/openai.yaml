@@ -1,4 +1,4 @@
 interface:
   display_name: "Target Mode"
-  short_description: "Instala Target Mode dentro do app"
-  default_prompt: "Use $target-mode to integrate Target Mode into the current app: copy/adapt the app-layer files, mount the global Ctrl+Shift+H inspect layer once, and validate hover/selection behavior."
+  short_description: "Install Target Mode inside the app"
+  default_prompt: "Use $target-mode to integrate Target Mode into the current app: copy or adapt the app-layer files, mount the global Ctrl+Shift+H inspect layer once, and validate hover and selection behavior."

@@ -1,33 +1,33 @@
 # Target Mode v1 Reference
 
-Este arquivo preserva a intencao do brief original em forma normalizada.
-Use-o quando a tarefa pedir aderencia ao prompt original ou comparacao entre a implementacao atual e a definicao inicial.
+This file preserves the intent of the original brief in normalized form.
+Use it when the task asks for fidelity to the original prompt or for a comparison between the current implementation and the initial definition.
 
-## Nucleo funcional
+## Functional Core
 
-- Modo global de inspecao visual
-- Toggle por `Ctrl + Shift + H`
-- Hover com overlay estilo inspector
-- Clique interceptado para copiar identificacao semantica
-- Multi-selecao por `Ctrl + click`
-- Clipboard incremental para multiplos itens
-- Item clicado fica visualmente selecionado com overlay amarelo persistente
-- `Ctrl + click` adiciona itens na selecao e mantem todos os itens ativos em amarelo
-- Instalacao padrao usa camada isolada em `components/target-mode/` com hook minimo no shell global do app
+- Global visual inspect mode
+- Toggle with `Ctrl + Shift + H`
+- Hover with an inspector-style overlay
+- Click interception to copy semantic identification
+- Multi-selection with `Ctrl + click`
+- Incremental clipboard output for multiple items
+- The clicked item stays visually selected with a persistent yellow overlay
+- `Ctrl + click` adds items to the selection and keeps all active items yellow
+- The standard install uses an isolated layer in `components/target-mode/` with a minimal hook in the app's global shell
 
-## Contrato esperado
+## Expected Contract
 
-Cada item selecionado precisa gerar uma linha textual declarativa com:
+Each selected item must produce a declarative text line with:
 
-- `targetPath` hierarquico
-- `alvo-final`
-- elemento tecnico real clicado
-- texto visivel associado ao alvo, quando existir
+- hierarchical `targetPath`
+- `final-target`
+- the actual technical element clicked
+- the visible text associated with the target, when present
 
-## Regras de robustez
+## Robustness Rules
 
-- Incluir apenas campos realmente existentes
-- Tratar SVG complexo como uma unidade logica
-- Funcionar com modais, overlays e conteudo em portal
-- Nao interferir na UX normal quando o modo estiver desligado
-- Remocao/desinstalacao deve exigir apenas apagar a pasta isolada e remover o hook minimo
+- Include only fields that actually exist
+- Treat complex SVGs as one logical unit
+- Work with modals, overlays, and portal content
+- Do not interfere with the normal UX when the mode is off
+- Removal/uninstall should require only deleting the isolated folder and removing the minimal hook

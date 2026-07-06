@@ -2,40 +2,40 @@
 
 **What it is**
 
-Inspired by the **Inspect** function in Google DevTools, **Target Mode** is a skill that helps designers and developers point directly to the UI element they want to change, without having to explain it manually in words.
-It also supports editing multiple items in one batch, which creates a strong productivity gain for professionals working with design or development through AI.
+Inspired by the **Inspect** function in Google DevTools, **Target Mode** is a skill that helps designers and developers point directly to the interface element they want to modify, without having to describe it manually in words.
+It also allows multiple items to be edited in a single batch, creating a strong productivity boost for professionals who work with design or development using AI.
 
 **What it solves**
 
-It removes the friction of saying things like “change the blue button in the top-right corner” and replaces it with a precise selection flow. Instead of describing the interface and risking misunderstandings, you point to the target on screen and the item details are captured instantly to the clipboard. It also supports multiple selections, which makes UI adjustments faster, clearer, and far more reliable.
+It removes the effort of explaining things like “change the blue button in the top-right corner” and replaces it with a precise selection flow. Instead of describing the interface and risking mistakes, you point to the target on screen and the item data is captured instantly to the clipboard. It also supports multiple items, making UI adjustments faster, clearer, and more reliable.
 
 **How to use**
 
 Press **Ctrl + Shift + H** to turn inspect mode on or off.
 
-- **Single selection:** click one element to capture a single target.
+- **Single selection:** click an element to capture one target.
 - **Multi-selection:** hold **Ctrl** and click more elements to capture multiple targets.
-Once the item or items are selected, the precise information is captured directly to the clipboard, ready to be pasted into the prompt window so you can request the change immediately.
+Once the selected item or items are captured, the precise information is sent directly to the clipboard. Just paste it into the prompt window and ask for the change.
 
 **How to install**
 
- There are two simple ways:
+There are two simple paths:
 
-1. **Install directly from the GitHub repository.** Point your AI agent to the repo [brunoces11/Target-Mode](https://github.com/brunoces11/Target-Mode) and ask it to install the skill in your project.
-2. **Download the skill to a local folder your AI agent can access.** Then point the agent to that folder path and ask it to install the skill from there.
+1. **Install directly from the GitHub repository.** Point your AI agent to the repository [brunoces11/Target-Mode](https://github.com/brunoces11/Target-Mode) and ask it to install the skill in the project.
+2. **Download the skill to a local folder accessible to the AI agent.** Then point to that folder path and ask the agent to install the skill from there.
 
 **Non-invasive**
 
-It is designed to be lightweight and easy to install. The Target Mode logic lives outside the main app, for example in `components/target-mode/TargetMode.tsx`, and the app only gets a minimal hook in its loading header to turn it on. The skill also includes its own uninstall flow, so removing it is just as easy: ask the AI to uninstall the skill and it handles the rest.
+It was designed to be lightweight and easy to install. All of the Target Mode logic stays outside the main app, for example in `components/target-mode/TargetMode.tsx`, and the app receives only a minimal hook in the loading header to activate it. The skill itself includes an uninstall flow, so removing it is as easy as asking the AI to uninstall the skill.
 
 **Practical example**
 
-Use it on this published URL: [hud.prompt-master.org](https://hud.prompt-master.org)
+Use this published URL: [hud.prompt-master.org](https://hud.prompt-master.org)
 
 **How to test**
 
 1. Open the URL.
 2. Press **Ctrl + Shift + H** to activate Target Mode.
-3. Select one or more items, using **Ctrl** for multiple selection.
+3. Select one or more items, using **Ctrl** for multiple items.
 
-Once selected, the precise information for the chosen item(s) is already in the clipboard. Paste it into the prompt input and the AI will know exactly which element(s) to edit, enabling precise batch editing.
+Once that is done, the precise information for the pointed items will already be in the clipboard. Paste it into the prompt input and the AI will know exactly which element or elements to edit, enabling precise batch editing.

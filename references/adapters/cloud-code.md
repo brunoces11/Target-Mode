@@ -1,9 +1,9 @@
 # Cloud Code Adapter
 
-Use `references/target-mode-spec.md` como especificacao central e exponha exemplos prontos de clipboard e revisao incremental.
+Use `references/target-mode-spec.md` as the central specification and expose ready-made clipboard and incremental review examples.
 
-## Foco
+## Focus
 
-- Preservar o contrato de saida
-- Adaptar a linguagem de sistema para o runtime da plataforma
-- Evitar depender de detalhes exclusivos do Codex
+- Preserve the output contract
+- Adapt the system language for the platform runtime
+- Avoid depending on Codex-only details
