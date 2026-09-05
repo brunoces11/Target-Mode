@@ -60,13 +60,20 @@ Create a global visual inspect mode embedded in the app so a developer can point
 
 Each item must generate a declarative line following this base pattern:
 
-`The Item N pointed to by the user uses exactly the hierarchical targetPath: "..."; the actual technical element clicked is "..."; the visible text associated with the target is "...".`
+`The Item N pointed to by the user uses exactly the hierarchical targetPath: "..."; the exact final target to modify UNICA E EXCLUSIVAMENTE is "..."; the actual technical element clicked is "..."; the visible text associated with the exact target is "...".`
 
 Rules:
 
 - Include only fields that actually exist.
-- The last segment of `targetPath` represents `final-target`.
-- Associated text is included only when there is a real and useful association.
+- The only language source is `document.documentElement.lang`, read at selection time and normalized with the existing text normalizer.
+- When non-empty, preserve the exact effective value, prefix the path with one `language:'<value>'` segment, and append `the selected element belongs to the CSS for the active language "<value>"` as the final optional field.
+- When absent or empty, omit the language segment and sentence and preserve the previous contract.
+- The last segment of `targetPath` represents `final-target` and the clipboard must instruct edits for that exact target only.
+- Keep the exact final target as a separate clipboard field; do not append hint segments after `final-target` inside `targetPath`.
+- Keep `language:'<value>'` before all existing path segments; never duplicate it or place it after `final-target`.
+- Associated text is included only when it is explicit or belongs to the exact selected element itself.
+- Do not use broad ancestor text as `visibleText`; ancestor text can make a narrow selection look like a larger selected object.
+- When the target is explicitly inside a design system or web container, add an OVERRIDE/OVERHIDE instruction so only the UNICA E EXCLUSIVAMENTE selected exact target is modified, and nothing else.
 
 ## Semantic Layer
 
@@ -92,6 +99,9 @@ The standard install should work without editing existing components. Even so, t
 - `data-inspect-path`: complete override for `targetPath`.
 - `data-inspect-associated-text`: visible text associated with the target.
 - `data-inspect-description`: optional semantic description.
+- `data-design-system`, `data-web-container`, `data-ui-container`, `data-ds`: explicit design system or web container context for OVERRIDE/OVERHIDE precision instructions.
+
+Language is deliberately not an app metadata attribute: do not infer it from i18next, React context, URLs, storage, browser settings, cookies, CSS classes, ancestor attributes, or visible text.
 
 Also use these as fallback, without requiring app changes:
 

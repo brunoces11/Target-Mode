@@ -21,6 +21,7 @@ Each selected item must produce a declarative text line with:
 
 - hierarchical `targetPath`
 - `final-target`
+- exact final target field for UNICA E EXCLUSIVAMENTE edits
 - the actual technical element clicked
 - the visible text associated with the target, when present
 
@@ -28,6 +29,7 @@ Each selected item must produce a declarative text line with:
 
 - Include only fields that actually exist
 - Treat complex SVGs as one logical unit
+- Keep `targetPath` ending at `final-target`; do not append precision hints after it
 - Work with modals, overlays, and portal content
 - Do not interfere with the normal UX when the mode is off
 - Removal/uninstall should require only deleting the isolated folder and removing the minimal hook

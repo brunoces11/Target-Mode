@@ -92,6 +92,9 @@ For non-React browser apps, place `target-mode.js` and `target-mode.css` in an i
 - Intercept clicks only while inspect mode is active.
 - Treat SVG internal nodes as part of one logical visual target.
 - Prefer the visually perceived target over raw internal render nodes.
+- Keep the clipboard `targetPath` ending at `final-target`; put any exact final target clarification in a separate field.
+- In clipboard output, instruct edits to apply UNICA E EXCLUSIVAMENTE to the exact final target.
+- Do not use broad ancestor text as `visibleText`; only include explicit associated text or text that belongs to the selected element itself.
 - Keep overlays `pointer-events: none`.
 - Show hover with a transient inspector overlay.
 - Show every selected item with a persistent yellow overlay.
@@ -108,6 +111,8 @@ For non-React browser apps, place `target-mode.js` and `target-mode.css` in an i
 
 Target Mode must work without changing feature components, but it should consume optional metadata when an app already has it or when a future installer chooses to add it sparingly.
 
+When `document.documentElement.lang` is non-empty, read it at selection time, preserve its normalized value, prefix it as `language:'...'` before the existing `targetPath`, and add the active-language sentence to each copied item. Omit both when the DOM language is empty; do not infer language from frameworks, storage, URL, browser settings, or text.
+
 Recognize these optional attributes:
 
 - `data-target-mode-scope`: stops generic hierarchy traversal at a stable app boundary.
@@ -117,6 +122,7 @@ Recognize these optional attributes:
 - `data-inspect-path`: complete manual override for `targetPath`.
 - `data-inspect-associated-text`: explicit visible text for clipboard output.
 - `data-inspect-description`: optional semantic description when visible text is not enough.
+- `data-design-system`, `data-web-container`, `data-ui-container`, `data-ds`: explicit context for adding OVERRIDE/OVERHIDE precision instructions when needed.
 - Existing `data-dev-*`, `data-testid`, `data-test-id`, `data-cy`, `aria-label`, `title`, `alt`, `placeholder`, and short visible text should be used as fallbacks.
 
 Do not require these attributes for installation. They are optional precision hooks, not a reason to scatter Target Mode logic across the app.
@@ -148,6 +154,9 @@ When the user asks to remove or uninstall Target Mode from an app:
 - SVGs inside buttons or links resolve to the logical interactive parent when that better matches the perceived target.
 - Tiny or zero-size internal nodes use the nearest useful visual bounding box.
 - Production builds do not expose the inspect mode if the implementation is meant to be dev-only.
+- A non-empty `<html lang>` prefixes each path with one `language:'...'` segment and adds the exact active-language sentence to each item.
+- Empty or absent `<html lang>` preserves the previous path and clipboard format.
+- Explicit, structured, generic, and multi-selection paths keep `final-target` last without duplicating the language segment.
 
 ## References
 

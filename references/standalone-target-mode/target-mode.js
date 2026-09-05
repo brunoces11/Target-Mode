@@ -21,6 +21,10 @@
   var DATA_INSPECT_ELEMENT = "data-inspect-element";
   var DATA_INSPECT_DESCRIPTION = "data-inspect-description";
   var DATA_INSPECT_ASSOCIATED_TEXT = "data-inspect-associated-text";
+  var DATA_DESIGN_SYSTEM = "data-design-system";
+  var DATA_WEB_CONTAINER = "data-web-container";
+  var DATA_UI_CONTAINER = "data-ui-container";
+  var DATA_DS = "data-ds";
   var MIN_USEFUL_RECT_SIZE = 4;
   var MAX_LABEL_WIDTH = 320;
   var INTERACTIVE_SELECTOR = [
@@ -57,6 +61,22 @@
     return (value || "").replace(/\s+/g, " ").trim();
   }
 
+  function getActiveDomLanguage() {
+    return normalizeText(document.documentElement.lang);
+  }
+
+  function withLanguageContext(targetPath, activeLanguage) {
+    if (!activeLanguage) return targetPath;
+
+    var languageSegment = "language:'" + activeLanguage + "'";
+
+    if (targetPath === languageSegment || targetPath.indexOf(languageSegment + " > ") === 0) {
+      return targetPath;
+    }
+
+    return languageSegment + " > " + targetPath;
+  }
+
   function quoteClipboardValue(value) {
     return value.replace(/"/g, "'");
   }
@@ -82,7 +102,8 @@
   }
 
   function getPointTarget(clientX, clientY) {
-    return normalizeTarget(document.elementFromPoint(clientX, clientY));
+    var topElement = document.elementFromPoint(clientX, clientY);
+    return normalizeTarget(topElement ? getSmallestElementAtPoint(topElement, clientX, clientY) : null);
   }
 
   function getEventTarget(target) {
@@ -104,6 +125,30 @@
     }
 
     return svgElement || element;
+  }
+
+  function getSmallestElementAtPoint(element, clientX, clientY) {
+    var best = element;
+    var children = Array.from(element.children);
+
+    children.forEach(function (child) {
+      if (child.closest("[" + TARGET_MODE_IGNORE_ATTR + "]")) return;
+
+      var rect = child.getBoundingClientRect();
+      var containsPoint =
+        rect.width >= MIN_USEFUL_RECT_SIZE &&
+        rect.height >= MIN_USEFUL_RECT_SIZE &&
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom;
+
+      if (containsPoint) {
+        best = getSmallestElementAtPoint(child, clientX, clientY);
+      }
+    });
+
+    return best;
   }
 
   function getClosestAttribute(element, attribute) {
@@ -144,12 +189,6 @@
     if (!text || text.length > 64) return "";
     if (text.split(" ").length > 8) return "";
     return text;
-  }
-
-  function getVisibleText(element) {
-    var text = normalizeText(element.textContent);
-    if (!text) return "";
-    return text.length > 140 ? text.slice(0, 137) + "..." : text;
   }
 
   function getElementLabel(element) {
@@ -234,11 +273,13 @@
   }
 
   function getTargetPathSegment(target) {
+    return "final-target:'" + getFinalTarget(target) + "'";
+  }
+
+  function getFinalTarget(target) {
     var kind = getElementKind(target);
     var elementId = getSemanticElementId(target);
-    var finalTarget = kind ? kind + ":" + elementId : elementId;
-
-    return "final-target:'" + finalTarget + "'";
+    return kind ? kind + ":" + elementId : elementId;
   }
 
   function getStructuredTargetPath(target) {
@@ -276,12 +317,13 @@
     return usefulClass ? getDomTarget(element) + "." + usefulClass : getDomTarget(element);
   }
 
-  function getTargetPath(element) {
+  function getTargetPath(element, activeLanguage) {
+    activeLanguage = activeLanguage === undefined ? getActiveDomLanguage() : activeLanguage;
     var explicitPath = normalizeText(element.getAttribute(DATA_INSPECT_PATH) || getClosestAttribute(element, DATA_INSPECT_PATH));
-    if (explicitPath) return explicitPath;
+    if (explicitPath) return withLanguageContext(explicitPath, activeLanguage);
 
     var structuredPath = getStructuredTargetPath(element);
-    if (structuredPath) return structuredPath;
+    if (structuredPath) return withLanguageContext(structuredPath, activeLanguage);
 
     var segments = [];
     var current = element.parentElement;
@@ -295,7 +337,7 @@
       current = current.parentElement;
     }
 
-    return segments.concat([getTargetPathSegment(element)]).filter(Boolean).join(" > ");
+    return withLanguageContext(segments.concat([getTargetPathSegment(element)]).filter(Boolean).join(" > "), activeLanguage);
   }
 
   function getAssociatedVisibleText(target) {
@@ -305,16 +347,19 @@
     var ownText = getReadableText(target);
     if (ownText) return ownText;
 
-    var semanticScope = getSemanticScope(target);
-    var current = target.parentElement;
-
-    while (current && current !== semanticScope && current !== document.body) {
-      var text = getVisibleText(current);
-      if (text && text.length <= 140) return text;
-      current = current.parentElement;
-    }
-
     return "";
+  }
+
+  function getOverrideInstruction(target) {
+    var designSystem =
+      getClosestOptionalAttribute(target, DATA_DESIGN_SYSTEM) ||
+      getClosestOptionalAttribute(target, DATA_WEB_CONTAINER) ||
+      getClosestOptionalAttribute(target, DATA_UI_CONTAINER) ||
+      getClosestOptionalAttribute(target, DATA_DS);
+
+    if (!designSystem) return "";
+
+    return "When the pointed target is clearly within a design system or web container, use OVERRIDE/OVERHIDE instructions so only the UNICA E EXCLUSIVAMENTE selected exact target is modified, and nothing else. Context: " + designSystem;
   }
 
   function getSemanticDescription(target) {
@@ -352,15 +397,20 @@
   }
 
   function createItem(element) {
+    var activeLanguage = getActiveDomLanguage();
     var visibleText = getAssociatedVisibleText(element);
     var semanticDescription = getSemanticDescription(element);
+    var overrideInstruction = getOverrideInstruction(element);
     var item = {
-      targetPath: getTargetPath(element),
+      targetPath: getTargetPath(element, activeLanguage),
+      exactTarget: getFinalTarget(element),
       technicalElement: getTechnicalElement(element),
     };
 
+    if (activeLanguage) item.activeLanguage = activeLanguage;
     if (visibleText) item.visibleText = visibleText;
     if (semanticDescription) item.semanticDescription = semanticDescription;
+    if (overrideInstruction) item.overrideInstruction = overrideInstruction;
 
     return item;
   }
@@ -391,18 +441,21 @@
   function formatSingle(item, index) {
     var fields = [
       'The Item ' + index + ' pointed to by the user uses exactly the hierarchical targetPath: "' + quoteClipboardValue(item.targetPath) + '"',
+      'the exact final target to modify UNICA E EXCLUSIVAMENTE is "' + quoteClipboardValue(item.exactTarget) + '"',
       'the actual technical element clicked is "' + quoteClipboardValue(item.technicalElement) + '"',
     ];
 
-    if (item.visibleText) fields.push('the visible text associated with the target is "' + quoteClipboardValue(item.visibleText) + '"');
+    if (item.visibleText) fields.push('the visible text associated with the exact target is "' + quoteClipboardValue(item.visibleText) + '"');
     if (item.semanticDescription) fields.push('the semantic description of the target is "' + quoteClipboardValue(item.semanticDescription) + '"');
+    if (item.overrideInstruction) fields.push('the override instruction is "' + quoteClipboardValue(item.overrideInstruction) + '"');
+    if (item.activeLanguage) fields.push('the selected element belongs to the CSS for the active language "' + quoteClipboardValue(item.activeLanguage) + '"');
 
     return fields.join("; ") + ".";
   }
 
   function formatClipboard(items) {
     var body = items.length === 1 ? formatSingle(items[0], 1) : [
-      "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
+      "The user pointed to multiple objects. Each item has its own hierarchical targetPath and exact final target; edit UNICA E EXCLUSIVAMENTE the exact final target of each item.",
     ].concat(items.map(function (item, index) {
       return formatSingle(item, index + 1);
     })).join("\n\n");
