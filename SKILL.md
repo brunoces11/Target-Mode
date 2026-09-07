@@ -100,6 +100,8 @@ For non-React browser apps, place `target-mode.js` and `target-mode.css` in an i
 - On `Ctrl + click`, add the clicked item to the active selection and keep all selected items highlighted yellow incrementally.
 - Intercept `pointerdown` plus follow-up mouse events while Target Mode is active, not only `click`, so the app action does not fire before inspection.
 - Omit clipboard fields that do not exist for the selected element.
+- Emit the compact structured clipboard contract. Verify explicit identifiers are unique in their applicable owner scope before emitting them as `uid`; otherwise use conditional instance, locator, and fingerprint fields.
+- Never use viewport coordinates or React keys as serialized identity. Keep DOM references only in memory for the active session.
 - Avoid generic names like `wrapper` or `container` when a more specific semantic label exists.
 - Preserve existing working behavior unless the request explicitly replaces it.
 - Leave production exposure as a conscious choice: if the user asks for dev-only behavior, guard the hook or component using the app's environment convention.
@@ -153,6 +155,7 @@ When the user asks to remove or uninstall Target Mode from an app:
 - A non-empty `<html lang>` prefixes each path with one `language:'...'` segment and adds the exact active-language sentence to each item.
 - Empty or absent `<html lang>` preserves the previous path and clipboard format.
 - Explicit, structured, generic, and multi-selection paths keep `final-target` last without duplicating the language segment.
+- Repeated semantic targets emit `instance:n/total` only when ambiguous; verified unique IDs omit redundant locator fields.
 
 ## References
 

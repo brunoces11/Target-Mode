@@ -184,18 +184,20 @@
     return normalizeText(label);
   }
 
-  function getExplicitElementId(element) {
-    var explicit =
-      element.getAttribute(DATA_INSPECT_ELEMENT) ||
-      element.getAttribute("data-target-mode-id") ||
-      element.getAttribute("data-dev-element-id") ||
-      element.getAttribute("data-testid") ||
-      element.getAttribute("data-test-id") ||
-      element.getAttribute("data-cy") ||
-      element.getAttribute("data-dev-element") ||
-      element.id;
+  var STABLE_ID_ATTRIBUTES = ["data-target-mode-id", DATA_INSPECT_ELEMENT, "data-testid", "data-test-id", "data-cy", "id", "data-dev-element-id", "data-dev-element"];
 
-    return slugifyLabel(explicit || "");
+  function getExplicitIdentity(element) {
+    for (var index = 0; index < STABLE_ID_ATTRIBUTES.length; index += 1) {
+      var attribute = STABLE_ID_ATTRIBUTES[index];
+      var value = normalizeText(attribute === "id" ? element.id : element.getAttribute(attribute));
+      if (value) return { attribute: attribute, value: value };
+    }
+    return null;
+  }
+
+  function getExplicitElementId(element) {
+    var identity = getExplicitIdentity(element);
+    return slugifyLabel(identity ? identity.value : "");
   }
 
   function getElementKind(element) {
@@ -228,6 +230,59 @@
 
   function getSemanticScope(element) {
     return element.closest("[" + TARGET_MODE_SCOPE_ATTR + '], [data-dev-inspectable="true"]');
+  }
+
+  function getOwnerScope(element) {
+    return element.closest("[" + TARGET_MODE_SCOPE_ATTR + "], [data-target-mode-component], [" + DATA_INSPECT_PATH + "], [data-target-mode-section], [data-target-mode-page], [data-dev-inspectable=\"true\"]") || document.body;
+  }
+
+  function getScopeName(scope) {
+    return normalizeText(scope.getAttribute(TARGET_MODE_SCOPE_ATTR) || scope.getAttribute("data-target-mode-component") || scope.getAttribute(DATA_INSPECT_PATH) || scope.getAttribute("data-target-mode-section") || scope.getAttribute("data-target-mode-page") || getElementName(scope));
+  }
+
+  function isUniqueIdentity(identity, scope) {
+    var matches = [scope].concat(Array.from(scope.querySelectorAll("[" + identity.attribute + "]"))).filter(function (entry) {
+      return normalizeText(identity.attribute === "id" ? entry.id : entry.getAttribute(identity.attribute)) === identity.value;
+    });
+    return matches.length === 1;
+  }
+
+  function getStableClasses(element) {
+    var className = typeof element.className === "string" ? element.className : element.getAttribute("class") || "";
+    return className.split(/\s+/).filter(function (part) {
+      return part && !/^(active|selected|disabled|loading|open|closed)$/i.test(part) && !/^(css|sc)-[\w-]+$/i.test(part);
+    }).slice(0, 2);
+  }
+
+  function getEquivalenceSignature(element) {
+    return [getDomTarget(element), normalizeText(element.getAttribute("role")), getElementKind(element), getExplicitElementId(element), getStableClasses(element).join("."), slugifyLabel(getElementLabel(element))].join("|");
+  }
+
+  function getEquivalentElements(element, scope) {
+    var signature = getEquivalenceSignature(element);
+    return Array.from(scope.querySelectorAll("*")).filter(function (entry) {
+      return getPrimaryInspectTarget(entry) === entry && getEquivalenceSignature(entry) === signature;
+    });
+  }
+
+  function getLocatorSegment(element) {
+    var identity = getExplicitIdentity(element);
+    if (identity && isUniqueIdentity(identity, document)) return identity.attribute === "id" ? "#" + identity.value : "[" + identity.attribute + '=\"' + identity.value.replace(/\"/g, "\\\"") + '\"]';
+    var base = getDomTarget(element) + getStableClasses(element).map(function (part) { return "." + part; }).join("");
+    var siblings = element.parentElement ? Array.from(element.parentElement.children).filter(function (entry) { return getDomTarget(entry) === getDomTarget(element); }) : [];
+    return siblings.length > 1 ? base + ":nth-of-type(" + (siblings.indexOf(element) + 1) + ")" : base;
+  }
+
+  function getStructuralLocator(element, scope) {
+    var segments = [], current = element;
+    while (current && current !== scope && current !== document.body) { segments.unshift(getLocatorSegment(current)); current = current.parentElement; }
+    return segments.join(" > ");
+  }
+
+  function shortFingerprint(value) {
+    var hash = 2166136261;
+    for (var index = 0; index < value.length; index += 1) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+    return (hash >>> 0).toString(16).slice(0, 6);
   }
 
   function getSemanticElementId(target) {
@@ -372,6 +427,15 @@
     var activeLanguage = getActiveDomLanguage();
     var visibleText = getAssociatedVisibleText(element);
     var semanticDescription = getSemanticDescription(element);
+    var scope = getOwnerScope(element);
+    var scopeName = getScopeName(scope);
+    var identity = getExplicitIdentity(element);
+    var uniqueIdentity = identity && isUniqueIdentity(identity, scope);
+    var equivalents = getEquivalentElements(element, scope);
+    var instanceIndex = equivalents.indexOf(element);
+    var instance = equivalents.length > 1 && instanceIndex >= 0 ? (instanceIndex + 1) + "/" + equivalents.length : "";
+    var locator = uniqueIdentity ? "" : getStructuralLocator(element, scope);
+    var fingerprint = uniqueIdentity ? "" : shortFingerprint(scopeName + ">" + locator);
     var item = {
       targetPath: getTargetPath(element, activeLanguage),
       technicalElement: getTechnicalElement(element),
@@ -380,6 +444,11 @@
     if (activeLanguage) item.activeLanguage = activeLanguage;
     if (visibleText) item.visibleText = visibleText;
     if (semanticDescription) item.semanticDescription = semanticDescription;
+    if (uniqueIdentity) item.uid = identity.value;
+    if (scopeName) item.scope = scopeName;
+    if (instance) item.instance = instance;
+    if (locator) item.locator = locator;
+    if (fingerprint) item.fingerprint = fingerprint;
 
     return item;
   }
@@ -390,13 +459,11 @@
 
     if (rect.width < MIN_USEFUL_RECT_SIZE || rect.height < MIN_USEFUL_RECT_SIZE) return null;
 
-    var targetPath = getTargetPath(element);
-    var visibleText = getAssociatedVisibleText(element);
     var labelTop = rect.top > 31 ? rect.top - 29 : rect.bottom + 7;
     var labelLeft = Math.min(Math.max(rect.left, 8), Math.max(8, window.innerWidth - MAX_LABEL_WIDTH - 8));
 
     return {
-      key: targetPath + "::" + visibleText + "::" + Math.round(rect.top) + "::" + Math.round(rect.left),
+      key: getStructuralLocator(element, getOwnerScope(element)) || getTargetPath(element),
       top: rect.top,
       left: rect.left,
       width: rect.width,
@@ -408,26 +475,23 @@
   }
 
   function formatSingle(item, index) {
-    var fields = [
-      'The Item ' + index + ' pointed to by the user uses exactly the hierarchical targetPath: "' + quoteClipboardValue(item.targetPath) + '"',
-      'the actual technical element clicked is "' + quoteClipboardValue(item.technicalElement) + '"',
-    ];
-
-    if (item.visibleText) fields.push('the visible text associated with the target is "' + quoteClipboardValue(item.visibleText) + '"');
-    if (item.semanticDescription) fields.push('the semantic description of the target is "' + quoteClipboardValue(item.semanticDescription) + '"');
-    if (item.activeLanguage) fields.push('the selected element belongs to the CSS for the active language "' + quoteClipboardValue(item.activeLanguage) + '"');
-
-    return fields.join("; ") + ".";
+    function field(name, value) { return name + ':"' + quoteClipboardValue(value) + '"'; }
+    var fields = ["i:" + index];
+    if (item.activeLanguage) fields.push(field("lang", item.activeLanguage));
+    fields.push(field("path", item.targetPath), field("node", item.technicalElement));
+    if (item.visibleText) fields.push(field("text", item.visibleText));
+    if (item.semanticDescription) fields.push(field("description", item.semanticDescription));
+    if (item.uid) fields.push(field("uid", item.uid));
+    if (item.scope) fields.push(field("scope", item.scope));
+    if (item.instance) fields.push("instance:" + item.instance);
+    if (item.locator) fields.push(field("locator", item.locator));
+    if (item.fingerprint) fields.push(field("fingerprint", item.fingerprint));
+    fields.push('rule:"edit only this exact target"');
+    return "{" + fields.join("; ") + ";}";
   }
 
   function formatClipboard(items) {
-    var body = items.length === 1 ? formatSingle(items[0], 1) : [
-      "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
-    ].concat(items.map(function (item, index) {
-      return formatSingle(item, index + 1);
-    })).join("\n\n");
-
-    return '"""' + body + '""".';
+    return items.length === 1 ? formatSingle(items[0], 1) : "Targets[\n" + items.map(function (item, index) { return formatSingle(item, index + 1); }).join("\n") + "\n]";
   }
 
   function copyTargets(items) {

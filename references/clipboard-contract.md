@@ -1,38 +1,28 @@
 # Clipboard Contract
 
-## Single item
+Target Mode emits a compact structured payload for AI. Each item preserves `path` (with `final-target` last), the real clicked `node`, and the mandatory exclusive-edit `rule`.
 
-`The Item 1 pointed to by the user uses exactly the hierarchical targetPath: "language:'pt-BR' > ..."; the actual technical element clicked is "..."; the visible text associated with the target is "..."; the selected element belongs to the CSS for the active language "pt-BR".`
+## Format
 
-When `document.documentElement.lang` is non-empty, prefix the existing path with exactly one `language:'<value>'` segment and append this exact field after all other optional fields:
+```text
+{i:1; lang:"pt-BR"; path:"language:'pt-BR' > page:overview > final-target:'button:save'"; node:"button.save"; text:"Save"; uid:"settings:save"; scope:"settings"; rule:"edit only this exact target";}
+```
 
-`the selected element belongs to the CSS for the active language "<value>"`
+For multiple selection, wrap independent item blocks in `Targets[ ... ]`.
 
-The value comes only from the normalized `document.documentElement.lang` and preserves region and capitalization. When the attribute is absent or empty, omit both the language segment and this sentence, preserving the previous contract.
+## Conditional identity fields
 
-When there is a useful semantic description different from the visible text, add:
+- `uid`: first verified-unique explicit identifier: `data-target-mode-id`, `data-inspect-element`, `data-testid`, `data-test-id`, `data-cy`, `id`, then legacy `data-dev-*`.
+- `scope`: nearest stable scope/component/path/section/page boundary.
+- `instance:n/total`: only when equivalent elements remain ambiguous in that scope.
+- `locator`: minimal deterministic scope-to-target structural locator, only without a verified `uid`.
+- `fingerprint`: deterministic short hash of scope plus locator, only without a verified `uid`; complementary, never a sole locator.
 
-`the semantic description of the target is "..."`
+Equivalence combines normalized tag, role, control kind, semantic value, stable classes, and label. IDs are checked for duplicate values within the owner scope. Omit all redundant fields when `uid` is sufficient.
 
-## Multiple items
+## Invariants
 
-Start with:
-
-`The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.`
-
-Then repeat one item per paragraph:
-
-`The Item N pointed to by the user uses exactly the hierarchical targetPath: "language:'en' > ..."; the actual technical element clicked is "..."; the visible text associated with the target is "..."; the selected element belongs to the CSS for the active language "en".`
-
-Resolve and store the language independently for each item; repeat the sentence in each item paragraph rather than adding a global sentence.
-
-If there is a semantic description, include it in the same paragraph as the item, after the visible text.
-
-## Rules
-
-- Omit missing fields.
-- Do not invent associated text.
-- Do not invent a semantic description; use only `data-inspect-description`, accessible label, tooltip, title, or an equivalent existing metadata field.
-- Do not repeat the target outside `targetPath` if the active contract does not ask for it.
-- Keep the last segment of the path as `final-target`.
-- Keep `language:'...'` as the first segment when present, and keep `final-target` as the last segment.
+- `lang` comes only from normalized `<html lang>` and starts `path` when present.
+- Never append identity fields after `final-target` inside `path`.
+- Do not serialize DOM references, coordinates, random values, or React keys.
+- SVG normalization, portals, old applications without metadata, and independent multi-select items remain supported.

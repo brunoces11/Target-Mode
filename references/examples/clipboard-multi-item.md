@@ -1,5 +1,4 @@
-"""The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.
-
-The Item 1 pointed to by the user uses exactly the hierarchical targetPath: "language:'pt-BR' > page:overview > section:overview-agents > component:AgentHealthPanel > final-target:'icon:4active-agents'"; the actual technical element clicked is "p-icon"; the visible text associated with the target is "4Active Agents"; the selected element belongs to the CSS for the active language "pt-BR".
-
-The Item 2 pointed to by the user uses exactly the hierarchical targetPath: "language:'en' > page:overview > section:overview-activity > component:ActivityFeed > final-target:'icon:user-activity-feed'"; the actual technical element clicked is "p-icon"; the visible text associated with the target is "Joana submitted a Creative Generation request Summer Campaign X 2 min ago"; the selected element belongs to the CSS for the active language "en"."""
+Targets[
+{i:1; lang:"pt-BR"; path:"language:'pt-BR' > page:overview > section:overview-agents > final-target:'link:details-link'"; node:"a.details"; text:"See details"; scope:"overview-agents"; instance:2/4; locator:"section:nth-of-type(2) > a.details"; fingerprint:"7f2c91"; rule:"edit only this exact target";}
+{i:2; lang:"en"; path:"language:'en' > page:overview > section:overview-activity > final-target:'icon:user-activity-feed'"; node:"p-icon"; text:"Joana submitted a request"; uid:"activity:user-feed"; scope:"overview-activity"; rule:"edit only this exact target";}
+]

@@ -123,3 +123,16 @@ Also use these as fallback, without requiring app changes:
 - Blue hover with a transient blue label.
 - Scalable solution for new components.
 - Idiomatic implementation for React, Next.js, Vite, CRA, TypeScript, JavaScript, or a simple browser UI.
+
+## Repeated DOM Instances
+
+Resolve identity in this order: verified unique explicit id, nearest stable owner scope, equivalence ordinal, minimal structural locator, then a deterministic short fingerprint. Prioritize `data-target-mode-id`, `data-inspect-element`, test ids, `id`, and legacy `data-dev-*`; duplicates are not IDs.
+
+Equivalence combines scope, normalized tag, role, control kind, semantic value, stable classes, and label. Emit `instance:n/total` only for ambiguous equivalents. The locator starts at the owner scope and uses `nth-of-type` only as a sibling fallback. Never use generated classes, coordinates, DOM object references, or React keys as persistent identity.
+
+For repeated items, recommend:
+
+```tsx
+data-target-mode-component="research-topic:ux-prompt-design"
+data-target-mode-id="research-topic:ux-prompt-design:details-link"
+```
