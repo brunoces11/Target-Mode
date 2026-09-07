@@ -5,12 +5,10 @@ import "./target-mode.css";
 
 type TargetItem = {
   targetPath: string;
-  exactTarget: string;
   technicalElement: string;
   activeLanguage?: string;
   visibleText?: string;
   semanticDescription?: string;
-  overrideInstruction?: string;
 };
 
 type OverlayBox = {
@@ -32,10 +30,6 @@ const DATA_INSPECT_LABEL = "data-inspect-label";
 const DATA_INSPECT_ELEMENT = "data-inspect-element";
 const DATA_INSPECT_DESCRIPTION = "data-inspect-description";
 const DATA_INSPECT_ASSOCIATED_TEXT = "data-inspect-associated-text";
-const DATA_DESIGN_SYSTEM = "data-design-system";
-const DATA_WEB_CONTAINER = "data-web-container";
-const DATA_UI_CONTAINER = "data-ui-container";
-const DATA_DS = "data-ds";
 const MIN_USEFUL_RECT_SIZE = 4;
 const MAX_LABEL_WIDTH = 320;
 const INTERACTIVE_SELECTOR = [
@@ -114,8 +108,7 @@ function normalizeTarget(node: Element | null): Element | null {
 }
 
 function getPointTarget(clientX: number, clientY: number): Element | null {
-  const topElement = document.elementFromPoint(clientX, clientY);
-  return normalizeTarget(topElement ? getSmallestElementAtPoint(topElement, clientX, clientY) : null);
+  return normalizeTarget(document.elementFromPoint(clientX, clientY));
 }
 
 function getEventTarget(target: EventTarget | null): Element | null {
@@ -141,30 +134,6 @@ function getPrimaryInspectTarget(element: Element): Element {
   }
 
   return svgElement ?? element;
-}
-
-function getSmallestElementAtPoint(element: Element, clientX: number, clientY: number): Element {
-  let best = element;
-  const children = Array.from(element.children);
-
-  for (const child of children) {
-    if (child.closest(`[${TARGET_MODE_IGNORE_ATTR}]`)) continue;
-
-    const rect = child.getBoundingClientRect();
-    const containsPoint =
-      rect.width >= MIN_USEFUL_RECT_SIZE &&
-      rect.height >= MIN_USEFUL_RECT_SIZE &&
-      clientX >= rect.left &&
-      clientX <= rect.right &&
-      clientY >= rect.top &&
-      clientY <= rect.bottom;
-
-    if (containsPoint) {
-      best = getSmallestElementAtPoint(child, clientX, clientY);
-    }
-  }
-
-  return best;
 }
 
 function getClosestAttribute(element: Element, attribute: string): string {
@@ -205,6 +174,12 @@ function getReadableText(element: Element): string {
   if (!text || text.length > 64) return "";
   if (text.split(" ").length > 8) return "";
   return text;
+}
+
+function getVisibleText(element: Element): string {
+  const text = normalizeText(element.textContent);
+  if (!text) return "";
+  return text.length > 140 ? `${text.slice(0, 137)}...` : text;
 }
 
 function getElementLabel(element: Element): string {
@@ -289,13 +264,11 @@ function getSemanticElementId(target: Element): string {
 }
 
 function getTargetPathSegment(target: Element): string {
-  return `final-target:'${getFinalTarget(target)}'`;
-}
-
-function getFinalTarget(target: Element): string {
   const kind = getElementKind(target);
   const elementId = getSemanticElementId(target);
-  return kind ? `${kind}:${elementId}` : elementId;
+  const finalTarget = kind ? `${kind}:${elementId}` : elementId;
+
+  return `final-target:'${finalTarget}'`;
 }
 
 function getStructuredTargetPath(target: Element): string {
@@ -364,19 +337,16 @@ function getAssociatedVisibleText(target: Element): string {
   const ownText = getReadableText(target);
   if (ownText) return ownText;
 
+  const semanticScope = getSemanticScope(target);
+  let current = target.parentElement;
+
+  while (current && current !== semanticScope && current !== document.body) {
+    const text = getVisibleText(current);
+    if (text && text.length <= 140) return text;
+    current = current.parentElement;
+  }
+
   return "";
-}
-
-function getOverrideInstruction(target: Element): string {
-  const designSystem =
-    getClosestOptionalAttribute(target, DATA_DESIGN_SYSTEM) ||
-    getClosestOptionalAttribute(target, DATA_WEB_CONTAINER) ||
-    getClosestOptionalAttribute(target, DATA_UI_CONTAINER) ||
-    getClosestOptionalAttribute(target, DATA_DS);
-
-  if (!designSystem) return "";
-
-  return `When the pointed target is clearly within a design system or web container, use OVERRIDE/OVERHIDE instructions so only the UNICA E EXCLUSIVAMENTE selected exact target is modified, and nothing else. Context: ${designSystem}`;
 }
 
 function getSemanticDescription(target: Element): string {
@@ -422,16 +392,13 @@ function createTargetItem(element: Element): TargetItem {
   const activeLanguage = getActiveDomLanguage();
   const visibleText = getAssociatedVisibleText(element);
   const semanticDescription = getSemanticDescription(element);
-  const overrideInstruction = getOverrideInstruction(element);
 
   return {
     targetPath: getTargetPath(element, activeLanguage),
-    exactTarget: getFinalTarget(element),
     technicalElement: getTechnicalElement(element),
     ...(activeLanguage ? { activeLanguage } : {}),
     ...(visibleText ? { visibleText } : {}),
     ...(semanticDescription ? { semanticDescription } : {}),
-    ...(overrideInstruction ? { overrideInstruction } : {}),
   };
 }
 
@@ -463,9 +430,9 @@ function formatClipboard(items: TargetItem[]): string {
     items.length === 1
       ? formatSingleItem(items[0], 1)
       : [
-          "The user pointed to multiple objects. Each item has its own hierarchical targetPath and exact final target; edit UNICA E EXCLUSIVAMENTE the exact final target of each item.",
-          ...items.map((item, index) => formatSingleItem(item, index + 1)),
-        ].join("\n\n");
+    "The user pointed to multiple objects. Each item has its own hierarchical targetPath; the last segment of the targetPath is always the exact final target to be modified.",
+    ...items.map((item, index) => formatSingleItem(item, index + 1)),
+  ].join("\n\n");
 
   return `"""${body}""".`;
 }
@@ -473,20 +440,15 @@ function formatClipboard(items: TargetItem[]): string {
 function formatSingleItem(item: TargetItem, index: number): string {
   const fields = [
     `The Item ${index} pointed to by the user uses exactly the hierarchical targetPath: "${quoteClipboardValue(item.targetPath)}"`,
-    `the exact final target to modify UNICA E EXCLUSIVAMENTE is "${quoteClipboardValue(item.exactTarget)}"`,
     `the actual technical element clicked is "${quoteClipboardValue(item.technicalElement)}"`,
   ];
 
   if (item.visibleText) {
-    fields.push(`the visible text associated with the exact target is "${quoteClipboardValue(item.visibleText)}"`);
+    fields.push(`the visible text associated with the target is "${quoteClipboardValue(item.visibleText)}"`);
   }
 
   if (item.semanticDescription) {
     fields.push(`the semantic description of the target is "${quoteClipboardValue(item.semanticDescription)}"`);
-  }
-
-  if (item.overrideInstruction) {
-    fields.push(`the override instruction is "${quoteClipboardValue(item.overrideInstruction)}"`);
   }
 
   if (item.activeLanguage) {

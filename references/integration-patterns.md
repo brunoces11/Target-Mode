@@ -55,7 +55,6 @@ Do not require app-wide component edits. When available, consume these attribute
 - `data-inspect-label` for the visual label and semantic fallback.
 - `data-inspect-path` when the app needs to override the complete copied path.
 - `data-inspect-associated-text` and `data-inspect-description` for richer clipboard context.
-- `data-design-system`, `data-web-container`, `data-ui-container`, or `data-ds` for OVERRIDE/OVERHIDE precision instructions when a selected target explicitly belongs to a design system or web container.
 
 Also use existing accessibility and test metadata before falling back to raw classes: `aria-label`, `title`, `alt`, `placeholder`, `name`, `data-testid`, `data-test-id`, and `data-cy`.
 

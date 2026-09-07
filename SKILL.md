@@ -92,9 +92,6 @@ For non-React browser apps, place `target-mode.js` and `target-mode.css` in an i
 - Intercept clicks only while inspect mode is active.
 - Treat SVG internal nodes as part of one logical visual target.
 - Prefer the visually perceived target over raw internal render nodes.
-- Keep the clipboard `targetPath` ending at `final-target`; put any exact final target clarification in a separate field.
-- In clipboard output, instruct edits to apply UNICA E EXCLUSIVAMENTE to the exact final target.
-- Do not use broad ancestor text as `visibleText`; only include explicit associated text or text that belongs to the selected element itself.
 - Keep overlays `pointer-events: none`.
 - Show hover with a transient inspector overlay.
 - Show every selected item with a persistent yellow overlay.
@@ -122,7 +119,6 @@ Recognize these optional attributes:
 - `data-inspect-path`: complete manual override for `targetPath`.
 - `data-inspect-associated-text`: explicit visible text for clipboard output.
 - `data-inspect-description`: optional semantic description when visible text is not enough.
-- `data-design-system`, `data-web-container`, `data-ui-container`, `data-ds`: explicit context for adding OVERRIDE/OVERHIDE precision instructions when needed.
 - Existing `data-dev-*`, `data-testid`, `data-test-id`, `data-cy`, `aria-label`, `title`, `alt`, `placeholder`, and short visible text should be used as fallbacks.
 
 Do not require these attributes for installation. They are optional precision hooks, not a reason to scatter Target Mode logic across the app.
