@@ -14,6 +14,8 @@ Preserve the app's normal UX when the mode is off, and favor incremental upgrade
 
 If the user says "install target-mode", "install the target-mode skill in this app", "add Target Mode to this app", or similar wording while a project/workspace is active, treat the task as an app integration request. A complete install means the current app contains the Target Mode implementation files, mounts the global Target Mode layer once, and passes validation. Do not stop after confirming that this Codex skill folder exists in `$CODEX_HOME/skills`.
 
+If the user explicitly asks to audit or modify the globally installed skill package, update its instructions and bundled references; do not install or modify an unrelated current app. Validate both adapters and report that existing app copies need a separate upgrade.
+
 Only use a generic skill installer when the user clearly asks to install the Codex skill package itself into Codex, asks to list/install skills from a repository, or there is no target app/workspace to modify.
 
 ## Workflow
@@ -93,7 +95,9 @@ For non-React browser apps, place `target-mode.js` and `target-mode.css` in an i
 - Treat SVG internal nodes as part of one logical visual target.
 - Prefer the visually perceived target over raw internal render nodes.
 - Keep overlays `pointer-events: none`.
-- Show hover with a transient inspector overlay.
+- Show hover with a transient inspector overlay, including the box model described in [references/target-mode-spec.md](references/target-mode-spec.md#hover-box-model).
+- Use blue for content, yellow for external margin, and lilac for padding. Read computed CSS from the actual visual box, account for borders and positive axis-aligned scaling, and display all four margin/padding values in top/right/bottom/left order.
+- Show spacing only for the hovered target, including an already-selected target; preserve the existing persistent yellow selections and clipboard contract. Updating the skill package does not automatically update app copies.
 - Show every selected item with a persistent yellow overlay.
 - Show a visible label next to every hover and selected overlay. Selected labels must persist with the yellow box after click.
 - On normal click, replace the active selection with the clicked item and leave that item highlighted yellow.
@@ -138,6 +142,10 @@ When the user asks to remove or uninstall Target Mode from an app:
 
 - `Ctrl + Shift + H` toggles the mode globally.
 - Hover highlight tracks the real element under the pointer.
+- Hover renders external margin in yellow and padding inside the border in lilac, without overlapping content or mutating layout.
+- Margin and padding readouts show computed values in top/right/bottom/left order, including zeros, fractions, and signed negative margins.
+- Hovering a selected item preserves its yellow selection while showing its current spacing; leaving the viewport or disabling clears hover spacing and readout.
+- Scroll/resize refreshes geometry and hit-tests the stationary pointer; unsupported geometry is disclosed rather than shown as exact.
 - Click blocks the original UI action while inspect mode is active.
 - `pointerdown`, `mousedown`, `mouseup`, `click`, `dblclick`, `auxclick`, and `contextmenu` are blocked while inspect mode is active.
 - A clicked item remains visibly selected with a yellow overlay.

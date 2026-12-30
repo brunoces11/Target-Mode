@@ -32,6 +32,18 @@ Create a global visual inspect mode embedded in the app so a developer can point
 - The overlay respects the real target's bounding box.
 - The overlay does not move layout and uses `pointer-events: none`.
 
+## Hover Box Model
+
+The hovered target shows blue content, yellow external margin, and lilac padding. These are Target Mode's requested colors; they need not match a particular browser theme. Draw non-overlapping bands: margin outside the border box, padding inside the CSS border, content inside padding. Border width must not be counted as padding. Zero spacing has no visible band.
+
+Use `getComputedStyle` on the same visual element that supplies the bounding box (including the useful-ancestor fallback). The readout shows margin and padding in physical top/right/bottom/left order with units. These are browser-resolved values, not authored CSS declarations: percentages, `rem`, `calc()` and automatic margins may resolve to pixels. Preserve unresolved text such as `auto` rather than inventing a pixel length. Keep negative values in the readout; do not draw them as positive outward margins. Do not sum collapsed sibling margins or claim that a margin band is an exclusive layout gap.
+
+Compute geometry from the rendered border box and resolved CSS dimensions so both `content-box` and `border-box`, fractional spacing and positive axis-aligned scale work. For SVG, inline fragments and rotation/skew/reflection/3D transforms, keep the normal target outline and computed readout, omit spacing bands and display an explicit limitation. This in-app rectangular overlay is not full DevTools protocol geometry parity (for example clipping and scrollbar geometry).
+
+Show bands and the readout only for the current hover target, including when it is already selected; keep persistent selections and their labels yellow without duplicating a blue label. All overlays remain non-interactive. Refresh on pointer movement, scroll and resize; on scroll/resize hit-test the stored pointer position again. Clear hover on viewport exit and remove everything on disable. Do not add spacing values to the clipboard identity contract.
+
+When upgrading the global skill package, update both bundled implementations and their styles. Existing app integrations are copies and need an explicit app upgrade before this behavior appears there.
+
 ## Click in Inspect Mode
 
 - The click must not trigger the element's original action.

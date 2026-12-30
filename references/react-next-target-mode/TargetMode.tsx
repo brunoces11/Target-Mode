@@ -16,7 +16,16 @@ type TargetItem = {
   fingerprint?: string;
 };
 
+type SpacingRegion = {
+  kind: "margin" | "padding" | "content";
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+};
+
 type OverlayBox = {
+  boxModel: ReturnType<typeof getBoxModel>;
   key: string;
   top: number;
   left: number;
@@ -260,8 +269,8 @@ function getScopeName(scope: Element): string {
   );
 }
 
-function isUniqueIdentity(identity: { attribute: string; value: string }, scope: Element): boolean {
-  const candidates = [scope, ...Array.from(scope.querySelectorAll(`[${identity.attribute}]`))];
+function isUniqueIdentity(identity: { attribute: string; value: string }, scope: Element | Document): boolean {
+  const candidates = [...(scope instanceof Element ? [scope] : []), ...Array.from(scope.querySelectorAll(`[${identity.attribute}]`))];
   const matches = candidates.filter((entry) =>
     normalizeText(identity.attribute === "id" ? entry.id : entry.getAttribute(identity.attribute)) === identity.value,
   );
@@ -483,6 +492,87 @@ function createTargetItem(element: Element): TargetItem {
   };
 }
 
+function getBoxModel(element: Element) {
+  const style = window.getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  const sides = ["top", "right", "bottom", "left"];
+  const readSides = (prefix: string, suffix = "") => sides.map((side) => style.getPropertyValue(`${prefix}-${side}${suffix}`).trim() || "0px");
+  const pixels = (value: string) => /^-?(?:\d*\.)?\d+px$/.test(value) ? parseFloat(value) : 0;
+  const marginText = readSides("margin");
+  const paddingText = readSides("padding");
+  const margin = marginText.map(pixels);
+  const padding = paddingText.map(pixels);
+  const border = readSides("border", "-width").map(pixels);
+  const regions: SpacingRegion[] = [];
+  let note = "";
+
+  // A bounding rectangle is not a box-model polygon for SVG, wrapped inline
+  // fragments, rotations, skew, perspective, or reflected transforms.
+  if (element instanceof SVGElement || element.getClientRects().length > 1 || style.display === "inline") {
+    note = "Spacing geometry unavailable for SVG or inline fragments.";
+  }
+  let ancestor: Element | null = element;
+  while (ancestor && !note) {
+    const ancestorStyle = window.getComputedStyle(ancestor);
+    const matrix = new DOMMatrixReadOnly(ancestorStyle.transform === "none" ? undefined : ancestorStyle.transform);
+    const scale = ancestorStyle.scale;
+    if (!matrix.is2D || matrix.b !== 0 || matrix.c !== 0 || matrix.a <= 0 || matrix.d <= 0 ||
+        (ancestorStyle.rotate && ancestorStyle.rotate !== "none" && !/^0(?:deg|rad|turn)?$/.test(ancestorStyle.rotate)) ||
+        (scale && scale !== "none" && scale.split(/\s+/).some((value) => parseFloat(value) <= 0)) ||
+        ancestorStyle.perspective !== "none") {
+      note = "Spacing geometry unavailable for rotated, skewed, reflected or 3D targets.";
+    }
+    ancestor = ancestor.parentElement;
+  }
+
+  const cssWidth = parseFloat(style.width);
+  const cssHeight = parseFloat(style.height);
+  const layoutWidth = cssWidth + (style.boxSizing === "border-box" ? 0 : padding[1] + padding[3] + border[1] + border[3]);
+  const layoutHeight = cssHeight + (style.boxSizing === "border-box" ? 0 : padding[0] + padding[2] + border[0] + border[2]);
+  if (!(layoutWidth > 0 && layoutHeight > 0)) note = note || "Spacing geometry unavailable for this layout box.";
+
+  if (!note) {
+    const sx = rect.width / layoutWidth;
+    const sy = rect.height / layoutHeight;
+    const add = (kind: SpacingRegion["kind"], top: number, left: number, width: number, height: number) => {
+      if (width > 0 && height > 0) regions.push({ kind, top, left, width, height });
+    };
+    // Only positive margins create an outward area. Negative margins remain
+    // signed in the readout; they must not masquerade as positive spacing.
+    const mt = Math.max(0, margin[0]) * sy;
+    const mr = Math.max(0, margin[1]) * sx;
+    const mb = Math.max(0, margin[2]) * sy;
+    const ml = Math.max(0, margin[3]) * sx;
+    add("margin", rect.top - mt, rect.left - ml, rect.width + ml + mr, mt);
+    add("margin", rect.bottom, rect.left - ml, rect.width + ml + mr, mb);
+    add("margin", rect.top, rect.left - ml, ml, rect.height);
+    add("margin", rect.top, rect.right, mr, rect.height);
+
+    const innerTop = rect.top + border[0] * sy;
+    const innerLeft = rect.left + border[3] * sx;
+    const innerWidth = Math.max(0, rect.width - (border[1] + border[3]) * sx);
+    const innerHeight = Math.max(0, rect.height - (border[0] + border[2]) * sy);
+    const pt = Math.min(innerHeight, padding[0] * sy);
+    const pb = Math.min(Math.max(0, innerHeight - pt), padding[2] * sy);
+    const pl = Math.min(innerWidth, padding[3] * sx);
+    const pr = Math.min(Math.max(0, innerWidth - pl), padding[1] * sx);
+    const contentWidth = Math.max(0, innerWidth - pl - pr);
+    const contentHeight = Math.max(0, innerHeight - pt - pb);
+    add("padding", innerTop, innerLeft, innerWidth, pt);
+    add("padding", innerTop + innerHeight - pb, innerLeft, innerWidth, pb);
+    add("padding", innerTop + pt, innerLeft, pl, contentHeight);
+    add("padding", innerTop + pt, innerLeft + innerWidth - pr, pr, contentHeight);
+    add("content", innerTop + pt, innerLeft + pl, contentWidth, contentHeight);
+  }
+
+  return {
+    regions,
+    margin: marginText.join(" "),
+    padding: paddingText.join(" "),
+    note: [note, margin.some((value) => value < 0) ? "Negative margins are shown as signed values only." : ""].filter(Boolean).join(" "),
+  };
+}
+
 function createOverlayBox(element: Element): OverlayBox | null {
   const visualElement = getUsefulBoxElement(element);
   const rect = visualElement.getBoundingClientRect();
@@ -494,6 +584,7 @@ function createOverlayBox(element: Element): OverlayBox | null {
 
   return {
     key: getStructuralLocator(element, getOwnerScope(element)) || getTargetPath(element),
+    boxModel: getBoxModel(visualElement),
     top: rect.top,
     left: rect.left,
     width: rect.width,
@@ -555,8 +646,8 @@ export default function TargetMode() {
   const [copyFailed, setCopyFailed] = useState(false);
   const selectedRef = useRef<TargetItem[]>([]);
   const selectedTargetsRef = useRef<Element[]>([]);
-  const hoverTargetRef = useRef<Element | null>(null);
   const suppressClickUntilRef = useRef(0);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
   const refreshSelectedBoxes = useCallback(() => {
     selectedTargetsRef.current = selectedTargetsRef.current.filter((element) => document.contains(element));
@@ -566,7 +657,6 @@ export default function TargetMode() {
   }, []);
 
   const updateHoverFromTarget = useCallback((target: Element | null) => {
-    hoverTargetRef.current = target;
     setHoverBox(target ? createOverlayBox(target) : null);
   }, []);
 
@@ -613,7 +703,6 @@ export default function TargetMode() {
           if (current) {
             selectedRef.current = [];
             selectedTargetsRef.current = [];
-            hoverTargetRef.current = null;
             setSelectedBoxes([]);
             setCopiedCount(0);
             setCopyFailed(false);
@@ -639,10 +728,12 @@ export default function TargetMode() {
     }
 
     function onPointerMove(event: PointerEvent) {
+      pointerRef.current = { x: event.clientX, y: event.clientY };
       updateHoverFromTarget(getPointTarget(event.clientX, event.clientY));
     }
 
     function onPointerDown(event: PointerEvent) {
+      pointerRef.current = { x: event.clientX, y: event.clientY };
       if (event.button !== 0) return;
 
       stopTargetModeEvent(event);
@@ -655,6 +746,7 @@ export default function TargetMode() {
     }
 
     function onClick(event: MouseEvent) {
+      pointerRef.current = { x: event.clientX, y: event.clientY };
       stopTargetModeEvent(event);
 
       if (performance.now() < suppressClickUntilRef.current) return;
@@ -662,11 +754,20 @@ export default function TargetMode() {
     }
 
     function onScrollOrResize() {
-      updateHoverFromTarget(hoverTargetRef.current);
+      const pointer = pointerRef.current;
+      updateHoverFromTarget(pointer ? getPointTarget(pointer.x, pointer.y) : null);
       refreshSelectedBoxes();
     }
 
+    function onPointerOut(event: PointerEvent) {
+      if (!event.relatedTarget) {
+        pointerRef.current = null;
+        updateHoverFromTarget(null);
+      }
+    }
+
     window.addEventListener("pointermove", onPointerMove, true);
+    window.addEventListener("pointerout", onPointerOut, true);
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("mousedown", onBlockedMouseEvent, true);
     window.addEventListener("mouseup", onBlockedMouseEvent, true);
@@ -680,6 +781,8 @@ export default function TargetMode() {
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerout", onPointerOut, true);
+      pointerRef.current = null;
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("mousedown", onBlockedMouseEvent, true);
       window.removeEventListener("mouseup", onBlockedMouseEvent, true);
@@ -691,7 +794,6 @@ export default function TargetMode() {
       window.removeEventListener("resize", onScrollOrResize, true);
       document.body.classList.remove("target-mode-enabled");
       selectedTargetsRef.current = [];
-      hoverTargetRef.current = null;
       setHoverBox(null);
       setSelectedBoxes([]);
     };
@@ -703,6 +805,20 @@ export default function TargetMode() {
 
   return (
     <div className="target-mode-layer" data-target-mode-root data-target-mode-ignore>
+      {hoverBox && (
+        <>
+          {hoverBox.boxModel.regions.map((region, index) => (
+            <div key={index} className={`target-mode-spacing target-mode-${region.kind}`} style={{ top: region.top, left: region.left, width: region.width, height: region.height }} />
+          ))}
+          <div className="target-mode-metrics">
+            <div className="target-mode-metrics-title">{hoverBox.label}</div>
+            <div>Order: top / right / bottom / left</div>
+            <div className="target-mode-margin-value">Margin: {hoverBox.boxModel.margin}</div>
+            <div className="target-mode-padding-value">Padding: {hoverBox.boxModel.padding}</div>
+            {hoverBox.boxModel.note && <div>{hoverBox.boxModel.note}</div>}
+          </div>
+        </>
+      )}
       {selectedBoxes.map((box) => (
         <div key={box.key}>
           <div
