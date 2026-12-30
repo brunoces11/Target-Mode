@@ -862,6 +862,12 @@
       event.preventDefault();
       if (enabled) disable();
       else enable();
+      return;
+    }
+
+    if (event.key === "Escape" && enabled) {
+      event.preventDefault();
+      disable();
     }
   });
 })();

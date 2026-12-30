@@ -30,6 +30,7 @@ Always copy the implementation file and its matching CSS together. The CSS is no
 ## Required Behavior
 
 - Toggle globally with `Ctrl + Shift + H`.
+- Press `Escape` to disable Target Mode while it is active; do not intercept `Escape` while the mode is off.
 - Keep normal app UX unchanged while disabled.
 - Use a hover overlay for the current target.
 - Use a hover label for the current target.

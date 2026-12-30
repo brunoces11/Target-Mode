@@ -644,6 +644,7 @@ export default function TargetMode() {
   const [lastCopiedAt, setLastCopiedAt] = useState<number | null>(null);
   const [copiedCount, setCopiedCount] = useState(0);
   const [copyFailed, setCopyFailed] = useState(false);
+  const enabledRef = useRef(false);
   const selectedRef = useRef<TargetItem[]>([]);
   const selectedTargetsRef = useRef<Element[]>([]);
   const suppressClickUntilRef = useRef(0);
@@ -700,6 +701,7 @@ export default function TargetMode() {
       if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "h" && !event.repeat) {
         event.preventDefault();
         setEnabled((current) => {
+          enabledRef.current = !current;
           if (current) {
             selectedRef.current = [];
             selectedTargetsRef.current = [];
@@ -711,6 +713,19 @@ export default function TargetMode() {
 
           return !current;
         });
+        return;
+      }
+
+      if (event.key === "Escape" && enabledRef.current) {
+        event.preventDefault();
+        enabledRef.current = false;
+        selectedRef.current = [];
+        selectedTargetsRef.current = [];
+        setEnabled(false);
+        setSelectedBoxes([]);
+        setCopiedCount(0);
+        setCopyFailed(false);
+        setHoverBox(null);
       }
     }
 

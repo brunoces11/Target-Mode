@@ -11,7 +11,7 @@ Ela elimina o esforço de explicar coisas como “mude o botão azul do canto su
 
 **Como usar**
 
-Pressione **Ctrl + Shift + H** para ativar ou desativar o modo de inspeção.
+Pressione **Ctrl + Shift + H** para ativar ou desativar o modo de inspeção. Com ele ativo, pressione **Esc** para desativá-lo.
 
 - **Seleção única:** clique em um elemento para capturar um único alvo.
 - **Multi-seleção:** segure **Ctrl** e clique em mais elementos para capturar vários alvos.
@@ -36,7 +36,7 @@ Use nesta URL publicada: [target-mode.prompt-master.org](https://target-mode.pro
 **Como testar**
 
 1. Acesse a URL.
-2. Pressione **Ctrl + Shift + H** para ativar a Target Mode.
+2. Pressione **Ctrl + Shift + H** para ativar a Target Mode. Pressione **Esc** para desativá-la.
 3. Selecione um ou mais itens, usando **Ctrl** para múltiplos itens.
 
 Feito isso, a informação precisa dos itens apontados já estará no clipboard. Basta colar na janela de input do prompt para que a IA saiba exatamente qual(is) elemento(s) editar, permitindo edição precisa e em lote.

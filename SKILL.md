@@ -140,7 +140,7 @@ When the user asks to remove or uninstall Target Mode from an app:
 
 ## Validation Checklist
 
-- `Ctrl + Shift + H` toggles the mode globally.
+- `Ctrl + Shift + H` toggles the mode globally; `Escape` disables it only while active.
 - Hover highlight tracks the real element under the pointer.
 - Hover renders external margin in yellow and padding inside the border in lilac, without overlapping content or mutating layout.
 - Margin and padding readouts show computed values in top/right/bottom/left order, including zeros, fractions, and signed negative margins.

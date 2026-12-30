@@ -15,7 +15,7 @@ It removes the effort of explaining things like “change the blue button in the
 
 **How to use**
 
-Press **Ctrl + Shift + H** to turn inspect mode on or off.
+Press **Ctrl + Shift + H** to turn inspect mode on or off. While it is active, press **Esc** to disable it.
 
 - **Single selection:** click an element to capture one target.
 - **Multi-selection:** hold **Ctrl** and click more elements to capture multiple targets.
@@ -35,7 +35,7 @@ It was designed to be lightweight and easy to install. All of the Target Mode lo
 **Practical example**
 
 Use this published URL: [target-mode.prompt-master.org](https://target-mode.prompt-master.org)
-1. Press **Ctrl + Shift + H** to activate Target Mode.
+1. Press **Ctrl + Shift + H** to activate Target Mode. Press **Esc** to turn it off.
 2. Select one or more items, using **Ctrl** for multiple items.
 3. Now see that the precise references to all the items have been selected and copied to the clipboard.
 

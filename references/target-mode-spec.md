@@ -15,6 +15,7 @@ Create a global visual inspect mode embedded in the app so a developer can point
 ## Activation
 
 - Global shortcut: `Ctrl + Shift + H`
+- Pressing `Escape` while enabled disables Target Mode and clears its inspect overlays and selection state; while disabled, `Escape` is left to the app.
 - Memory state is enough.
 - Local persistence is optional.
 
